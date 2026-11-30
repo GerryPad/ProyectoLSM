@@ -11,7 +11,7 @@ class DynamicRecognizer(
         private const val UMBRAL_MOVIMIENTO = 0.025f
         private const val FRAMES_MINIMOS = 15
         private const val FRAMES_MAXIMOS = 60
-        private const val FRAMES_REPOSO = 8
+        private const val FRAMES_REPOSO = 5
 
         private const val PAUSA_MS = 1500L
     }

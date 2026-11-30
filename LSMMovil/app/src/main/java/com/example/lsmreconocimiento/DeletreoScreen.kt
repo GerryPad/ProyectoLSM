@@ -17,7 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 @Composable
 fun DeletreoScreen(
     onRegresar: () -> Unit
@@ -45,6 +46,10 @@ fun DeletreoScreen(
 
     val palabra = letrasConfirmadas.joinToString("")
 
+    // Modalidad de reconocimiento.
+    var modoFluido by remember {
+        mutableStateOf(false)
+    }
     // INTERFAZ PRINCIPAL
     Box(
         modifier = Modifier
@@ -58,6 +63,10 @@ fun DeletreoScreen(
             modoDeletreo = true,
             habilitado = !finalizado,
             reinicio = reinicio,
+
+            // Enviar modalidad seleccionada.
+            modoFluido = modoFluido,
+
             onPrediccion = { letra, score ->
                 if (!finalizado && letraPredicha == null) {
                     letraPredicha = letra
@@ -78,7 +87,63 @@ fun DeletreoScreen(
 
             Text("← Regresar")
         }
+        // =====================================
+// SELECTOR DE MODALIDAD
+// =====================================
 
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(
+                    top = 16.dp,
+                    end = 16.dp
+                )
+                .background(
+                    color = Color(0xFF17212B).copy(alpha = 0.88f),
+                    shape = RoundedCornerShape(16.dp)
+                )
+                .padding(
+                    horizontal = 12.dp,
+                    vertical = 4.dp
+                ),
+
+            verticalAlignment = Alignment.CenterVertically,
+
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+
+            Text(
+                text = if (modoFluido) {
+                    "Fluido"
+                } else {
+                    "Normal"
+                },
+
+                color = if (modoFluido) {
+                    Color(0xFF4CAF50)
+                } else {
+                    Color.White
+                },
+
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Switch(
+                checked = modoFluido,
+
+                onCheckedChange = { nuevoModo ->
+                    modoFluido = nuevoModo
+                },
+
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = Color.White,
+                    checkedTrackColor = Color(0xFF388E3C),
+                    uncheckedThumbColor = Color.White,
+                    uncheckedTrackColor = Color(0xFF616161)
+                )
+            )
+        }
         // PANEL SUPERIOR
         Column(
             modifier = Modifier
@@ -185,10 +250,20 @@ fun DeletreoScreen(
 
                 Text(
                     text = when {
-                        letraPredicha != null -> "¿Es correcta la letra?"
-                        esperandoRetiro -> "Retira la mano antes de continuar"
-                        else -> "Realiza una seña frente a la cámara"
+
+                        letraPredicha != null ->
+                            "¿Es correcta la letra?"
+
+                        esperandoRetiro && !modoFluido ->
+                            "Retira la mano y realiza la siguiente seña"
+
+                        esperandoRetiro && modoFluido ->
+                            "Realiza la siguiente seña"
+
+                        else ->
+                            "Realiza una seña frente a la cámara"
                     },
+
                     color = Color.LightGray,
                     fontSize = 15.sp
                 )

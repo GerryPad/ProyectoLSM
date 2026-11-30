@@ -40,6 +40,7 @@ fun CameraScreen(
     modoDeletreo: Boolean = false,
     habilitado: Boolean = true,
     reinicio: Int = 0,
+    modoFluido: Boolean = false,
     onPrediccion: (String, Float) -> Unit = { _, _ -> }
 ) {
 
@@ -47,9 +48,14 @@ fun CameraScreen(
     val bloqueado = remember { AtomicBoolean(false) }
     val versionReinicio = remember { AtomicInteger(0) }
     val habilitadoActual = remember { AtomicBoolean(true) }
+
+// Modalidad seleccionada por el usuario.
+    val modoFluidoActual = remember { AtomicBoolean(modoFluido) }
+
     SideEffect {
         versionReinicio.set(reinicio)
         habilitadoActual.set(habilitado)
+        modoFluidoActual.set(modoFluido)
     }
 
     val context = LocalContext.current
@@ -239,12 +245,27 @@ fun CameraScreen(
                                         bloqueado.set(true)
                                         limpiarIntento()
                                     } else if (esperandoRetiro) {
-                                        if (!hayMano) framesSinMano++ else framesSinMano = 0
-                                        if (framesSinMano >= 8) {
+
+                                        if (!hayMano) {
+                                            framesSinMano++
+                                        } else {
+                                            framesSinMano = 0
+                                        }
+
+                                        // Seleccionar los frames según la modalidad.
+                                        val framesRequeridos = if (modoFluidoActual.get()) {
+                                            0
+                                        } else {
+                                            5
+                                        }
+
+                                        if (framesSinMano >= framesRequeridos) {
+
                                             esperandoRetiro = false
                                             bloqueado.set(false)
                                             limpiarIntento()
                                         }
+
                                     } else if (!bloqueado.get()) {
                                         val mano = resultado.landmarks().firstOrNull()
                                         val izquierda = resultado.handednesses()
