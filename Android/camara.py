@@ -20,7 +20,7 @@ CLASES_DINAMICAS = ['J', 'K', 'Ñ', 'Q', 'X', 'Z'] # Cámbiala si tus dinámicas
 print("Cargando modelos TFLite...")
 
 # Inicializar intérprete para el modelo estático
-interprete_estatico = tf.lite.Interpreter(model_path="lsm_moodelo_estatico.tflite")
+interprete_estatico = tf.lite.Interpreter(model_path="lsm_modelo_estatico.tflite")
 interprete_estatico.allocate_tensors()
 input_details_estatico = interprete_estatico.get_input_details()
 output_details_estatico = interprete_estatico.get_output_details()
